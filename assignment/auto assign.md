@@ -14,7 +14,8 @@
 
 1. **Starter Code.** The starter code is available below (link). The downloaded zip package has the following structure. Note that you are required to edit **only the files listed in red** below. Do not modify any other file(s).
 
-[link](https://drive.google.com/file/d/1q6GTCAhW4b2aogc5bhySMo283iy_qgdR/view?usp=drive_link)
+[link](https://drive.google.co70853402bfc78ea1278f931d5ed2cc7f857006215fbc1a1d4c3b46925ab62b",
+  "source_status": "active",m/file/d/1q6GTCAhW4b2aogc5bhySMo283iy_qgdR/view?usp=drive_link)
 
 ```yaml
 A4
