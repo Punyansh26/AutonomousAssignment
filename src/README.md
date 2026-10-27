@@ -13,20 +13,20 @@ cd "/run/media/rtx/Files/Study/Semester 5/AI for Autonomous Agents/LAB/LABFINAL/
 /home/rtx/miniconda3/envs/robotics_env/bin/python main.py
 ```
 
-*(Or run `conda activate robotics_env && python main.py`.)*
+_(Or run `conda activate robotics_env && python main.py`.)_
 
 ---
 
 ## 2. File Breakdown & Modification Rules
 
-| File | Status | Description |
-| :--- | :---: | :--- |
-| `main.py` | **Unmodified** | Entry point executing Part I (Steps 1.1–1.6) and Part II (Steps 2.1–2.2). |
-| `base.py` | **Unmodified** | Defines `PandaArm`, `RGBDSensor`, and `Environment`. |
-| `init_state.json` | **Unmodified** | Defines `shelf_position` and initial `objects` coordinates (`lemon`, `orange`, `peach`, `plum`, `wood_block`). |
-| `control.py` | **Implemented** | `Manipulator(PandaArm)` class for joint control, task-space IK control, gripper control, crane picking/placing, and plan execution. |
-| `perception.py` | **Implemented** | `ObjectDetector`, `Perception`, and `DepthProcessor` classes for active exploration, 3D point cloud processing, and 2D-to-3D object identification. |
-| `planning.py` | **Implemented** | `Planner` class for generating sequential pick-and-place plans. |
+| File              | Status          | Description                                                                                                                                         |
+| ----------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.py`         | **Unmodified**  | Entry point executing Part I (Steps 1.1–1.6) and Part II (Steps 2.1–2.2).                                                                           |
+| `base.py`         | **Unmodified**  | Defines `PandaArm`, `RGBDSensor`, and `Environment`.                                                                                                |
+| `init_state.json` | **Unmodified**  | Defines `shelf_position` and initial `objects` coordinates (`lemon`, `orange`, `peach`, `plum`, `wood_block`).                                      |
+| `control.py`      | **Implemented** | `Manipulator(PandaArm)` class for joint control, task-space IK control, gripper control, crane picking/placing, and plan execution.                 |
+| `perception.py`   | **Implemented** | `ObjectDetector`, `Perception`, and `DepthProcessor` classes for active exploration, 3D point cloud processing, and 2D-to-3D object identification. |
+| `planning.py`     | **Implemented** | `Planner` class for generating sequential pick-and-place plans.                                                                                     |
 
 ---
 
@@ -42,8 +42,7 @@ cd "/run/media/rtx/Files/Study/Semester 5/AI for Autonomous Agents/LAB/LABFINAL/
   - `PANDA_FINGER_OPEN = 0.04`, `PANDA_FINGER_CLOSED = 0`
 - **`RGBDSensor.get_observation(p, pandaId)`**:
   - Captures a $640 \times 480$ RGB-D image from the eye-in-hand camera located at `hand_position + [0.04, 0, -0.02]`.
-  - Converts the OpenGL depth buffer $d \in [0, 1]$ (`NEAR_VAL = 0.047 m`, `FAR_VAL = 2.0 m`) to metric depth $Z$:
-    $$Z = \frac{f \cdot n}{f - (f - n) \cdot d}$$
+  - Converts the OpenGL depth buffer $d \in [0, 1]$ (`NEAR_VAL = 0.047 m`, `FAR_VAL = 2.0 m`) to metric depth $Z$: $Z = \frac{f \cdot n}{f - (f - n) \cdot d}$
   - Returns `(rgbImage, depthImage, T_cb, intrinsics)` where `intrinsics = [fx, fy, cx, cy] = [457.007, 342.755, 320.0, 240.0]` and `T_cb` maps 3D points from the CV camera frame to the robot base (world) frame.
 
 ---
@@ -75,14 +74,15 @@ cd "/run/media/rtx/Files/Study/Semester 5/AI for Autonomous Agents/LAB/LABFINAL/
 ### 3.3 `perception.py` (`ObjectDetector`, `Perception`, `DepthProcessor`)
 
 #### `ObjectDetector`
+
 - **`detect_objects(self, rgbImage)`**:
   - Converts `rgbImage` from RGB to BGR via `cv2.cvtColor(rgbImage, cv2.COLOR_RGB2BGR)`.
   - Runs YOLOv8 inference (`./weights/best.pt`) and returns `[(label_str, bbox_xyxy_float32), ...]`.
 
 #### `DepthProcessor`
+
 - **`rgbd_to_pointcloud(self, rgb, depth, intrinsics, width=640, height=480)`**:
-  - Filters valid depth pixels ($0.05 < Z < 1.95\text{ m}$) and back-projects pixels $(u, v)$ into the CV camera frame:
-    $$X = \frac{(u - c_x) Z}{f_x}, \quad Y = \frac{(v - c_y) Z}{f_y}, \quad Z = \text{depth}$$
+  - Filters valid depth pixels ($0.05 < Z < 1.95\text{ m}$) and back-projects pixels $(u, v)$ into the CV camera frame: $X = \frac{(u - c_x) Z}{f_x}, \quad Y = \frac{(v - c_y) Z}{f_y}, \quad Z = \text{depth}$
 - **`transform_pointcloud(self, pointcloud, transform)`**:
   - Transforms the point cloud from the camera frame to the robot base (world) frame via `pcd.transform(T_cb)`.
 - **`register_pointclouds(self, pcds: list)`**:
@@ -94,10 +94,10 @@ cd "/run/media/rtx/Files/Study/Semester 5/AI for Autonomous Agents/LAB/LABFINAL/
 - **`get_cluster_top_position(self, cluster)`**:
   - Computes the XY center of the top surface of the cluster ($z \ge z_{\max} - 0.04\text{ m}$) and returns `[cx - 0.04, cy, max_z + 0.35]` so the eye-in-hand camera hovers `0.35 m` directly above the cluster center.
 - **`project_world_to_image(self, point_world, intrinsics, T_cb)`**:
-  - Transforms $\mathbf{p}_W$ into the camera frame via $\mathbf{p}_C = T_{cb}^{-1} [x_W, y_W, z_W, 1]^T$ and projects to pixel coordinates $(u, v)$:
-    $$u = \text{round}\left(f_x \frac{X_C}{Z_C} + c_x\right), \quad v = \text{round}\left(f_y \frac{Y_C}{Z_C} + c_y\right)$$
+  - Transforms $\mathbf{p}_W$ into the camera frame via $\mathbf{p}_C = T_{cb}^{-1} [x_W, y_W, z_W, 1]^T$ and projects to pixel coordinates $(u, v)$: $u = \text{round}\left(f_x \frac{X_C}{Z_C} + c_x\right), \quad v = \text{round}\left(f_y \frac{Y_C}{Z_C} + c_y\right)$
 
 #### `Perception`
+
 - **`generate_exploration_poses(self)`**:
   - Returns 7 joint-space poses sweeping across the right, center, and left (shelf/plate) areas of the table.
 - **`exlpore_scene(self, exlporation_poses)`**:
@@ -124,7 +124,7 @@ cd "/run/media/rtx/Files/Study/Semester 5/AI for Autonomous Agents/LAB/LABFINAL/
 
 When running `python main.py`, you will see output similar to:
 
-```text
+```
 Found 6 object clusters via DBSCAN.
 YOLO detections: [('wood_blockId', array([177.52, 179.25, 402.75, 346.57], dtype=float32))]
 YOLO detections: [('plateId', array([195.91, 187.66, 554.61, 454.21], dtype=float32))]
